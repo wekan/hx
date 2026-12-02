@@ -44,7 +44,7 @@ test('negative: no template needs eval - no hx-on, js:/javascript: values, trigg
 test('in a DOM, htmx reads the escaped meta and does not run a script from a response', { skip: !process.env.JSDOM && 'set JSDOM' }, async () => {
   const { JSDOM } = require(process.env.JSDOM);
   const src = read('assets/htmx.js');
-  const run = async withMeta => {
+  const run = async (withMeta, fullDocument = false) => {
     const meta = withMeta ? '<meta name="htmx-config" content="{&quot;allowEval&quot;:false,&quot;allowScriptTags&quot;:false}">' : '';
     const dom = new JSDOM(`<!doctype html><html><head>${meta}</head><body><button id=b hx-get="/x" hx-target="#t">go</button><div id=t></div></body></html>`,
       { runScripts: 'dangerously', url: 'http://localhost/' });
@@ -56,7 +56,10 @@ test('in a DOM, htmx reads the escaped meta and does not run a script from a res
       getAllResponseHeaders() { return ''; } getResponseHeader() { return null; }
       send() {
         Object.assign(this, { status: 200, readyState: 4, responseURL: 'http://localhost/x' });
-        this.response = this.responseText = '<p hx-get="/next">x</p><script>window.ran=true</script>';
+        const fragment = '<p hx-get="/next">x</p><script>window.ran=true</script>';
+        this.response = this.responseText = fullDocument
+          ? `<html><head><title>New title</title></head><body>${fragment}</body></html>`
+          : fragment;
         setTimeout(() => this.onload && this.onload(), 0);
       }
     };
@@ -67,7 +70,7 @@ test('in a DOM, htmx reads the escaped meta and does not run a script from a res
     w.htmx.process(w.document.body);
     w.document.getElementById('b').click();
     await new Promise(r => setTimeout(r, 300));
-    return { config: w.htmx.config, swapped: !!w.document.querySelector('#t p[hx-get="/next"]'), ran: w.ran };
+    return { config: w.htmx.config, swapped: !!w.document.querySelector('#t p[hx-get="/next"]'), ran: w.ran, title: w.document.title };
   };
   const on = await run(true);
   assert.equal(on.config.allowEval, false);
@@ -77,4 +80,8 @@ test('in a DOM, htmx reads the escaped meta and does not run a script from a res
   const off = await run(false);
   assert.equal(off.swapped, true);
   assert.equal(off.ran, false);
+  const full = await run(true, true);
+  assert.equal(full.swapped, true);
+  assert.equal(full.ran, false);
+  assert.equal(full.title, 'New title');
 });

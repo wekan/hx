@@ -522,19 +522,19 @@ var htmx = (function() {
 
   /**
    * @param {string} resp
-   * @returns {Document}
+   * @returns {HTMLElement}
    */
   function parseHTML(resp) {
     if (!window.DOMPurify?.isSupported) {
       throw new Error('Fullmoon requires DOMPurify for htmx responses')
     }
-    const safeHtml = window.DOMPurify.sanitize(resp, {
+    return window.DOMPurify.sanitize(resp, {
       WHOLE_DOCUMENT: true,
+      RETURN_DOM: true,
       USE_PROFILES: { html: true, svg: true },
       ADD_ATTR: ['hx-get', 'hx-post', 'hx-put', 'hx-delete', 'hx-target', 'hx-swap', 'hx-trigger'],
       FORBID_TAGS: ['script', 'style', 'iframe', 'object', 'embed', 'base', 'link', 'meta'],
     })
-    return new DOMParser().parseFromString(safeHtml, 'text/html')
   }
 
   /**
@@ -622,20 +622,20 @@ var htmx = (function() {
       // if it is a full document, parse it and return the body
       fragment = /** @type DocumentFragmentWithTitle */ (new DocumentFragment())
       const doc = parseHTML(response)
-      takeChildrenFor(fragment, doc.body)
-      fragment.title = doc.title
+      takeChildrenFor(fragment, doc.querySelector('body'))
+      fragment.title = doc.querySelector('title')?.textContent || ''
     } else if (startTag === 'body') {
       // parse body w/o wrapping in template
       fragment = /** @type DocumentFragmentWithTitle */ (new DocumentFragment())
       const doc = parseHTML(responseWithNoHead)
-      takeChildrenFor(fragment, doc.body)
-      fragment.title = doc.title
+      takeChildrenFor(fragment, doc.querySelector('body'))
+      fragment.title = doc.querySelector('title')?.textContent || ''
     } else {
       // otherwise we have non-body partial HTML content, so wrap it in a template to maximize parsing flexibility
       const doc = parseHTML('<body><template class="internal-htmx-wrapper">' + responseWithNoHead + '</template></body>')
       fragment = /** @type DocumentFragmentWithTitle */ (doc.querySelector('template').content)
       // extract title into fragment for later processing
-      fragment.title = doc.title
+      fragment.title = doc.querySelector('title')?.textContent || ''
 
       // for legacy reasons we support a title tag at the root level of non-body responses, so we need to handle it
       var titleElement = fragment.querySelector('title')

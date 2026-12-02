@@ -525,11 +525,16 @@ var htmx = (function() {
    * @returns {Document}
    */
   function parseHTML(resp) {
-    if ('parseHTMLUnsafe' in Document) {
-      return Document.parseHTMLUnsafe(resp)
+    if (!window.DOMPurify?.isSupported) {
+      throw new Error('Fullmoon requires DOMPurify for htmx responses')
     }
-    const parser = new DOMParser()
-    return parser.parseFromString(resp, 'text/html')
+    const safeHtml = window.DOMPurify.sanitize(resp, {
+      WHOLE_DOCUMENT: true,
+      USE_PROFILES: { html: true, svg: true },
+      ADD_ATTR: ['hx-get', 'hx-post', 'hx-put', 'hx-delete', 'hx-target', 'hx-swap', 'hx-trigger'],
+      FORBID_TAGS: ['script', 'style', 'iframe', 'object', 'embed', 'base', 'link', 'meta'],
+    })
+    return new DOMParser().parseFromString(safeHtml, 'text/html')
   }
 
   /**
@@ -3978,32 +3983,11 @@ var htmx = (function() {
     const attributeValue = getAttributeValue(elt, attr)
     if (attributeValue) {
       let str = attributeValue.trim()
-      let evaluateValue = evalAsDefault
-      if (str === 'unset') {
-        return null
-      }
-      if (str.indexOf('javascript:') === 0) {
-        str = str.slice(11)
-        evaluateValue = true
-      } else if (str.indexOf('js:') === 0) {
-        str = str.slice(3)
-        evaluateValue = true
-      }
-      if (str.indexOf('{') !== 0) {
-        str = '{' + str + '}'
-      }
-      let varsValues
-      if (evaluateValue) {
-        varsValues = maybeEval(elt, function() {
-          if (event) {
-            return Function('event', 'return (' + str + ')').call(elt, event)
-          } else { // allow window.event to be accessible
-            return Function('return (' + str + ')').call(elt)
-          }
-        }, {})
-      } else {
-        varsValues = parseJSON(str)
-      }
+      if (str === 'unset') return null
+      // The Fullmoon board uses literal JSON values only.
+      if (evalAsDefault) return values
+      if (str.indexOf('{') !== 0) str = '{' + str + '}'
+      const varsValues = parseJSON(str) || {}
       for (const key of Object.keys(varsValues)) {
         if (values[key] == null) {
           values[key] = varsValues[key]

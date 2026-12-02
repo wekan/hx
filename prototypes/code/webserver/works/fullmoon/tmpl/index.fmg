@@ -19,6 +19,7 @@
     },
    },
   },
+  script{src="dompurify.min.js"},
   script{src="htmx.js"},
   script{src="hyperscript.js"},
   script{src="Sortable.js"},

@@ -17,10 +17,19 @@ const META = `meta{name="htmx-config", content='{"allowEval":false,"allowScriptT
 
 test('both copies of the page turn off htmx eval and response scripts, and redbean.com serves it', () => {
   assert.ok(read('index.fmg').includes(META));
+  const page = read('index.fmg');
+  assert.ok(page.indexOf('dompurify.min.js') >= 0);
+  assert.ok(page.indexOf('dompurify.min.js') < page.indexOf('htmx.js'));
   assert.equal(read('tmpl/index.fmg'), read('index.fmg'), 'build-htmxboard.sh copies index.fmg to tmpl/');
   let zipped = null;
   try { zipped = execFileSync('unzip', ['-p', path.join(here, 'redbean.com'), 'tmpl/index.fmg'], { encoding: 'utf8' }); } catch (e) { /* no unzip */ }
-  if (zipped !== null) assert.equal(zipped, read('tmpl/index.fmg'), 'redbean.com has the same tmpl/index.fmg');
+  if (zipped !== null) {
+    assert.equal(zipped, read('tmpl/index.fmg'), 'redbean.com has the same tmpl/index.fmg');
+    for (const asset of ['assets/dompurify.min.js', 'assets/htmx.js']) {
+      const packed = execFileSync('unzip', ['-p', path.join(here, 'redbean.com'), asset], { encoding: 'utf8' });
+      assert.equal(packed, read(asset), asset);
+    }
+  }
 });
 
 test('negative: no template needs eval - no hx-on, js:/javascript: values, trigger filters or scripts', () => {
@@ -47,21 +56,25 @@ test('in a DOM, htmx reads the escaped meta and does not run a script from a res
       getAllResponseHeaders() { return ''; } getResponseHeader() { return null; }
       send() {
         Object.assign(this, { status: 200, readyState: 4, responseURL: 'http://localhost/x' });
-        this.response = this.responseText = '<p>x</p><script>window.ran=true</script>';
+        this.response = this.responseText = '<p hx-get="/next">x</p><script>window.ran=true</script>';
         setTimeout(() => this.onload && this.onload(), 0);
       }
     };
+    const purifier = w.document.createElement('script');
+    purifier.textContent = read('assets/dompurify.min.js');
+    w.document.head.appendChild(purifier);
     const s = w.document.createElement('script'); s.textContent = src; w.document.head.appendChild(s);
     w.htmx.process(w.document.body);
     w.document.getElementById('b').click();
     await new Promise(r => setTimeout(r, 300));
-    return { config: w.htmx.config, swapped: !!w.document.querySelector('#t p'), ran: w.ran };
+    return { config: w.htmx.config, swapped: !!w.document.querySelector('#t p[hx-get="/next"]'), ran: w.ran };
   };
   const on = await run(true);
   assert.equal(on.config.allowEval, false);
   assert.equal(on.config.allowScriptTags, false);
   assert.equal(on.swapped, true);
   assert.equal(on.ran, false);
-  const off = await run(false); // the control: without the meta the script runs
-  assert.equal(off.ran, true);
+  const off = await run(false);
+  assert.equal(off.swapped, true);
+  assert.equal(off.ran, false);
 });

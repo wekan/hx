@@ -17,6 +17,8 @@ GitHub CodeQL code scanning:
   as the remaining CodeQL alerts are htmx's own design. Thanks to xet7.
 - [Fullmoon: sanitize htmx responses and accept only JSON in value attributes](https://github.com/wekan/hx/commit/b9ca5484142e27bbeb3dee8d64318174aed60862).
   Thanks to xet7.
+- [Fullmoon: swap htmx responses directly from the sanitized DOM](https://github.com/wekan/hx/commit/35890de7dd12b0d2c0fa6810baea1576ff6a6989).
+  Thanks to xet7.
 
 and adds the following improvements:
 

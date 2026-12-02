@@ -15,6 +15,8 @@ GitHub CodeQL code scanning:
   Thanks to xet7.
 - [fullmoon prototype: htmx eval and scripts in responses are turned off](https://github.com/wekan/hx/commit/013311e29ff8e4d9830505bec5a28e48e122e088),
   as the remaining CodeQL alerts are htmx's own design. Thanks to xet7.
+- [Fullmoon: sanitize htmx responses and accept only JSON in value attributes](https://github.com/wekan/hx/commit/b9ca5484142e27bbeb3dee8d64318174aed60862).
+  Thanks to xet7.
 
 and adds the following improvements:
 

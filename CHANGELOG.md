@@ -19,6 +19,8 @@ GitHub CodeQL code scanning:
   Thanks to xet7.
 - [Fullmoon: swap htmx responses directly from the sanitized DOM](https://github.com/wekan/hx/commit/35890de7dd12b0d2c0fa6810baea1576ff6a6989).
   Thanks to xet7.
+- [Node.js prototype: remove vulnerable glob via WeKan ExcelJS](https://github.com/wekan/hx/commit/43a28ecc55279b11a77e73a3823ab866bcc5b3ba)
+  (CVE-2026-144291). Thanks to xet7.
 
 and adds the following improvements:
 

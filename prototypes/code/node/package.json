@@ -17,7 +17,7 @@
     "better-sqlite3": "^7.5.0",
     "bson": "^4.4.1",
     "dompurify": "^3.5.0",
-    "exceljs": "^4.2.1",
+    "exceljs": "npm:@wekanteam/exceljs@^4.7.5",
     "gridfs-stream": "https://github.com/wekan/gridfs-stream/tarball/master",
     "jquery": "^3.6.0",
     "jquery-ui": "^1.13.2",
@@ -34,9 +34,6 @@
     "source-map-support": "^0.5.19"
   },
   "overrides": {
-    "exceljs": {
-      "uuid": "^11.1.1"
-    },
     "mermaid": {
       "katex": "^0.18.2"
     },

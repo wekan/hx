@@ -3,6 +3,9 @@
 This release fixes the following security issues found by Dependabot and
 GitHub CodeQL code scanning:
 
+- [Fullmoon: sanitize DOM fragments passed to HTMX swaps](https://github.com/wekan/hx/commit/62a4c9976e15e6e99ea604e94ea489677798baa1).
+  Thanks to GitHub CodeQL and xet7.
+
 - [Use patched minimatch in the Node prototype](https://github.com/wekan/hx/commit/fc81f418a31098f4998d01d87ab4d9ec82c2737e). Thanks to dependabot and xet7.
 
 - [Node.js prototype: dompurify 3.5.0, qs 6.17.1 and jszip 3.10.2](https://github.com/wekan/hx/commit/02e5451edbc4e4c506ad14a030629aa06153af02).

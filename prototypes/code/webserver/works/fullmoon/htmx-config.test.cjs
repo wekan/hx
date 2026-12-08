@@ -1,9 +1,6 @@
 'use strict';
-// CodeQL js/xss (alerts 5, 6) and js/incomplete-url-scheme-check (7) are in
-// the unmodified htmx 2.0.11 copy, assets/htmx.js: htmx parses the server's
-// HTML into the page, and reads "javascript:" / "js:" values with eval. The
-// templates escape what they output, and the page turns htmx's eval and
-// response scripts off, which none of the templates use.
+// Fullmoon sanitizes both HTML responses and DOM fragments before swapping.
+// Templates escape their output and disable htmx eval and response scripts.
 // Run: node --test htmx-config.test.cjs  (JSDOM=/path/to/jsdom for the browser part)
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -84,4 +81,28 @@ test('in a DOM, htmx reads the escaped meta and does not run a script from a res
   assert.equal(full.swapped, true);
   assert.equal(full.ran, false);
   assert.equal(full.title, 'New title');
+});
+
+test('DOM-fragment swaps retain safe content and strip executable attributes', { skip: !process.env.JSDOM && 'set JSDOM' }, () => {
+  const { JSDOM } = require(process.env.JSDOM);
+  const { window } = new JSDOM('<div id="target"></div>', { runScripts: 'outside-only', url: 'http://localhost/' });
+  window.XPathEvaluator = class { createExpression() { return { evaluate() { return { iterateNext() { return null; } }; } }; } };
+  window.eval(read('assets/dompurify.min.js'));
+  window.eval(read('assets/htmx.js'));
+  const { document, htmx } = window;
+  const fragment = document.createDocumentFragment();
+  const link = document.createElement('a');
+  link.textContent = 'Safe text';
+  link.setAttribute('href', '/next');
+  link.setAttribute('onclick', 'window.unexpected = true');
+  fragment.append(link);
+  try {
+    htmx.swap('#target', fragment, { swapStyle: 'innerHTML' });
+    const inserted = document.querySelector('#target a');
+    assert.equal(inserted?.textContent, 'Safe text');
+    assert.equal(inserted.getAttribute('href'), '/next');
+    assert.equal(inserted.hasAttribute('onclick'), false);
+  } finally {
+    window.close();
+  }
 });

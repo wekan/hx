@@ -520,21 +520,24 @@ var htmx = (function() {
     }
   }
 
+  function sanitizeSwapContent(content, options) {
+    if (!window.DOMPurify?.isSupported) {
+      throw new Error('Fullmoon requires DOMPurify for htmx responses')
+    }
+    return window.DOMPurify.sanitize(content, {
+      USE_PROFILES: { html: true, svg: true },
+      ADD_ATTR: ['hx-get', 'hx-post', 'hx-put', 'hx-delete', 'hx-target', 'hx-swap', 'hx-trigger'],
+      FORBID_TAGS: ['script', 'style', 'iframe', 'object', 'embed', 'base', 'link', 'meta'],
+      ...options,
+    })
+  }
+
   /**
    * @param {string} resp
    * @returns {HTMLElement}
    */
   function parseHTML(resp) {
-    if (!window.DOMPurify?.isSupported) {
-      throw new Error('Fullmoon requires DOMPurify for htmx responses')
-    }
-    return window.DOMPurify.sanitize(resp, {
-      WHOLE_DOCUMENT: true,
-      RETURN_DOM: true,
-      USE_PROFILES: { html: true, svg: true },
-      ADD_ATTR: ['hx-get', 'hx-post', 'hx-put', 'hx-delete', 'hx-target', 'hx-swap', 'hx-trigger'],
-      FORBID_TAGS: ['script', 'style', 'iframe', 'object', 'embed', 'base', 'link', 'meta'],
-    })
+    return sanitizeSwapContent(resp, { WHOLE_DOCUMENT: true, RETURN_DOM: true })
   }
 
   /**
@@ -1962,9 +1965,11 @@ var htmx = (function() {
         target.textContent = content
       // Otherwise, make the fragment and process it
       } else {
-        let fragment = typeof content === 'string' ? makeFragment(content) : content
+        let fragment = typeof content === 'string'
+          ? makeFragment(content)
+          : sanitizeSwapContent(content, { RETURN_DOM_FRAGMENT: true })
 
-        settleInfo.title = swapOptions.title || fragment.title
+        settleInfo.title = swapOptions.title || (typeof content === 'string' ? fragment.title : content.title)
         if (swapOptions.historyRequest) {
           // @ts-ignore fragment can be a parentNode Element
           fragment = fragment.querySelector('[hx-history-elt],[data-hx-history-elt]') || fragment

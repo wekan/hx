@@ -3,6 +3,10 @@
 This release fixes the following security issues found by Dependabot and
 GitHub CodeQL code scanning:
 
+- [Remove unused MongoDB drivers from HX prototypes](https://github.com/wekan/hx/commit/f4708e45d43592af749c3158cc64d5e43a225a13).
+  Removes the dependencies reported by GHSA-qmhq-mh7j-xr7c from the Node
+  prototype and shell-based converter. Thanks to xet7.
+
 - [Fullmoon: sanitize DOM fragments passed to HTMX swaps](https://github.com/wekan/hx/commit/62a4c9976e15e6e99ea604e94ea489677798baa1).
   Thanks to GitHub CodeQL and xet7.
 

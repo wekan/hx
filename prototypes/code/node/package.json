@@ -28,7 +28,7 @@
     "markdown-it-emoji": "^2.0.0",
     "os": "^0.1.2",
     "page": "^1.11.5",
-    "papaparse": "^5.3.1",
+    "papaparse": "^5.7.1",
     "qs": "^6.17.1",
     "source-map-support": "^0.5.19"
   },
